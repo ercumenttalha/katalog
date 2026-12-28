@@ -45,7 +45,13 @@ const hazir = () => {
   mv.style.setProperty('--progress-bar-height', '0px');
   dugme.disabled = false;
   dugme.textContent = 'Kendi odanda gör';
-  if (!android && !ios) goster(yardim());
+  if (!android && !ios) { // bilgisayarda kamera yok: düğme yerine telefona geçiren QR
+    const qr = new Image(150, 150);
+    qr.src = mv.dataset.qr;
+    qr.alt = 'Bu sayfanın QR kodu';
+    dugme.replaceWith(qr);
+    goster('AR için bu kodu telefonunun kamerasıyla okut. Burada modeli çevirip yakınlaştırabilirsin.');
+  }
 };
 if (mv.loaded) hazir(); else mv.addEventListener('load', hazir, { once: true });
 
@@ -69,15 +75,29 @@ const sahneGoruntuleyiciAc = () => {
   const a = document.createElement('a');
   a.href = `intent://arvr.google.com/scene-viewer/1.2?${p}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(geriDonus.href)};end;`;
   a.click();
+  // Bazı tarayıcılar (uygulama içi pencereler, QR okuyucular) bağlantıyı sessizce yok sayar: sayfa hâlâ öndeyse yedeğe geç.
+  let ayrildi = false;
+  const ayril = () => { ayrildi = true; };
+  document.addEventListener('visibilitychange', ayril, { once: true });
+  addEventListener('blur', ayril, { once: true });
+  setTimeout(() => {
+    document.removeEventListener('visibilitychange', ayril);
+    removeEventListener('blur', ayril);
+    if (!ayrildi && document.visibilityState === 'visible') yedegeGec();
+  }, 2500);
+};
+const yedegeGec = () => {
+  sahneGoruntuleyici = false;
+  dugme.textContent = mv.canActivateAR ? 'Diğer yolla aç' : 'Kendi odanda gör';
+  goster(mv.canActivateAR ? 'AR açılmadıysa düğmeye bir kez daha bas.' : yardim());
 };
 const acilamadi = () => {
   if (location.hash !== SV_YOK) return;
-  sahneGoruntuleyici = false;
   history.replaceState(null, '', location.pathname);
-  goster('AR açılamadı. Düğmeye bir kez daha bas.');
+  yedegeGec();
 };
 addEventListener('hashchange', acilamadi);
-acilamadi();
+if (mv.loaded) acilamadi(); else mv.addEventListener('load', acilamadi, { once: true });
 
 // Tarayıcılar kamerayı yalnızca kullanıcının dokunuşuyla açar; bu yüzden düğme gerekli.
 dugme.addEventListener('click', () => {
