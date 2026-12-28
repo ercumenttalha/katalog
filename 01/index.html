@@ -6,68 +6,26 @@
 <title>Koltuk Takımı | Katalog</title>
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ortak/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../ortak/stil.css">
+<link rel="stylesheet" href="../ortak/stil.css?v=5">
 <link rel="preload" href="../modeller/koltuk-takimi.glb" as="fetch" crossorigin>
 <script type="module" src="../ortak/model-viewer.min.js"></script>
-<script type="module" src="../ortak/urun.js"></script>
+<script type="module" src="../ortak/urun.js?v=5"></script>
 </head>
-<body class="urun" style="--zemin:#c9b9ad">
+<body class="urun">
 <main>
-<section class="sahne">
-<header><a href="../">Katalog</a><span>Oturma grubu</span></header>
 <h1>Koltuk Takımı</h1>
-<model-viewer id="model" src="../modeller/koltuk-takimi.glb" poster="../gorseller/01.webp"
- alt="Koltuk Takımı, döndürülebilen 3D model" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
- xr-environment camera-controls touch-action="pan-y" interaction-prompt="none" camera-orbit="-32deg 78deg 122%" min-camera-orbit="auto 20deg auto" max-camera-orbit="auto 89deg 220%" field-of-view="32deg" environment-image="../ortak/oda.hdr" skybox-image="../ortak/oda.jpg" skybox-height="1.5m" shadow-intensity="1.5" shadow-softness="0.85" exposure="1.35" tone-mapping="neutral">
+<model-viewer id="model" src="../modeller/koltuk-takimi.glb" data-ar-model="../modeller/ar/koltuk-takimi.glb" data-olcu="3.6 0.99 2.72" data-alt="0"
+ alt="Koltuk Takımı, döndürülebilen 3D model" ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" xr-environment
+ camera-controls disable-pan touch-action="none" interaction-prompt="none" camera-target="0m 0.495m 0m"
+ camera-orbit="-32deg 78deg 4m" min-camera-orbit="auto 20deg 0.2m" max-camera-orbit="auto 89deg 14m" field-of-view="30deg"
+ environment-image="../ortak/oda.hdr" shadow-intensity="1.2" shadow-softness="0.9" exposure="1.35" tone-mapping="neutral">
 <button slot="ar-button" hidden></button>
-<p class="ar-ipucu">Telefonu yavaşça zemine doğru gezdir. Ürün belirince parmağınla taşıyabilirsin.</p>
+<p class="ar-ipucu">Telefonu yavaşça zemine doğru gezdir.</p>
 </model-viewer>
 <div class="eylem">
 <button id="ar" type="button" disabled>Model yükleniyor</button>
-<p id="durum" role="status">Kamera açılır, ürün gerçek boyutunda odanda görünür.</p>
+<p id="durum" role="status">Kamerayı zeminde gezdir. Ürün yerleşince etrafında dolaş, yaklaş.</p>
 </div>
-</section>
-<section class="bilgi">
-<p>Kanepe, berjer ve mermer sehpadan oluşan heykelsi bir oturma grubu. Parçaları tek tek de odanda görebilirsin.</p>
-<dl><div><dt>Genişlik</dt><dd>360 cm</dd></div><div><dt>Derinlik</dt><dd>272 cm</dd></div><div><dt>Yükseklik</dt><dd>99 cm</dd></div><div><dt>Malzeme</dt><dd>Buklet, desenli dokuma, mermer</dd></div></dl>
-</section>
-<nav aria-label="Takımın parçaları"><h2>Takımın parçaları</h2><ul>
-<li><a href="../01-kanepe/" style="--zemin:#c9b9ad">
-<img src="../gorseller/01-kanepe.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Kanepe</strong><small>Kanepe</small></a></li>
-<li><a href="../01-berjer/" style="--zemin:#b98f86">
-<img src="../gorseller/01-berjer.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Takım berjeri</strong><small>Berjer</small></a></li>
-<li><a href="../01-sehpa/" style="--zemin:#b7bab8">
-<img src="../gorseller/01-sehpa.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Mermer sehpa</strong><small>Orta sehpa</small></a></li>
-</ul></nav>
-<nav aria-label="Diğer ürünler"><h2>Diğer ürünler</h2><ul>
-<li><a href="../02/" style="--zemin:#b9b4a4">
-<img src="../gorseller/02.webp" alt="" loading="lazy" width="600" height="600">
-<strong>L Koltuk</strong><small>Köşe takımı</small></a></li>
-<li><a href="../03/" style="--zemin:#a9b3a6">
-<img src="../gorseller/03.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Koltuk</strong><small>Kanepe</small></a></li>
-<li><a href="../04/" style="--zemin:#cfc3b6">
-<img src="../gorseller/04.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Berjer</strong><small>Berjer</small></a></li>
-<li><a href="../05/" style="--zemin:#c3c9bd">
-<img src="../gorseller/05.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Puf</strong><small>Puf</small></a></li>
-<li><a href="../06/" style="--zemin:#d8cdbb">
-<img src="../gorseller/06.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Lambader</strong><small>Ayaklı aydınlatma</small></a></li>
-<li><a href="../07/" style="--zemin:#c8bfb6">
-<img src="../gorseller/07.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Aydınlatma 1</strong><small>Tavan aydınlatması</small></a></li>
-<li><a href="../08/" style="--zemin:#a8a093">
-<img src="../gorseller/08.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Aydınlatma 2</strong><small>Tavan aydınlatması</small></a></li>
-<li><a href="../09/" style="--zemin:#9fadb3">
-<img src="../gorseller/09.webp" alt="" loading="lazy" width="600" height="600">
-<strong>Aydınlatma 3</strong><small>Tavan aydınlatması</small></a></li>
-</ul></nav>
 </main>
 </body>
 </html>

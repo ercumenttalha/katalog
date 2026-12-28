@@ -1,6 +1,6 @@
 @font-face{font-family:Hanken;src:url(hanken-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
 @font-face{font-family:Hanken;src:url(hanken-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122}
-:root{--murekkep:#161615;--kagit:#fff;--zemin:#d8d8d4;--bosluk:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));color-scheme:light}
+:root{--murekkep:#161615;--kagit:#fff;--zemin:#eceae6;--bosluk:max(20px,env(safe-area-inset-left),env(safe-area-inset-right));color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--kagit);color:var(--murekkep);font:400 17px/1.5 Hanken,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit}
@@ -8,25 +8,22 @@ h1,h2,p,dl,dd,ul{margin:0;padding:0}
 h1{font-weight:560;font-size:clamp(44px,13vw,120px);line-height:.95;letter-spacing:-.035em;text-wrap:balance}
 :focus-visible{outline:3px solid var(--murekkep);outline-offset:3px}
 
-.sahne{position:relative;display:flex;flex-direction:column;overflow:hidden;height:100vh;height:100svh;min-height:520px;background:var(--zemin)}
-.sahne header,.sahne h1,.eylem{position:relative;z-index:1;pointer-events:none}.sahne a,.eylem button{pointer-events:auto}
-.sahne header{display:flex;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) var(--bosluk) 0;font-size:15px}
-.sahne header a{font-weight:650;text-decoration:none;padding:6px 0}
-.sahne header span{padding:6px 0}
-.sahne h1{padding:10px var(--bosluk) 0}
-model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:var(--murekkep);--progress-bar-height:3px}
-.eylem{margin-top:auto;padding:70px var(--bosluk) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#0009 60%);color:#fff;display:grid;gap:10px;justify-items:center;text-align:center}
-.eylem button{width:100%;max-width:420px;min-height:60px;border:0;border-radius:30px;background:#fff;color:var(--murekkep);font:600 18px/1 Hanken,system-ui,sans-serif;cursor:pointer}
+.urun{background:var(--zemin);overflow:hidden;overscroll-behavior:none}
+.urun main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(18px + env(safe-area-inset-top)) var(--bosluk) calc(16px + env(safe-area-inset-bottom))}
+.urun h1{font-size:clamp(30px,min(9vw,6.5vh),64px);text-align:center}
+model-viewer{width:calc(100% + 2*var(--bosluk));height:100%;margin:0 calc(-1*var(--bosluk));background:transparent;--poster-color:transparent;--progress-bar-color:var(--murekkep);--progress-bar-height:3px}
+.eylem{display:grid;gap:10px;justify-items:center;text-align:center}
+.eylem button{width:100%;max-width:420px;min-height:58px;border:0;border-radius:29px;background:var(--murekkep);color:#fff;font:600 18px/1 Hanken,system-ui,sans-serif;cursor:pointer}
 .eylem button:active{transform:scale(.985)}
-.eylem button:disabled{background:#0004;color:#fff;box-shadow:inset 0 0 0 1.5px;cursor:default}
+.eylem button:disabled{background:#16161522;color:var(--murekkep);cursor:default}
 .eylem p{font-size:15px;line-height:1.4;max-width:44ch;min-height:2.8em}
 .ar-ipucu{display:none}
 model-viewer[ar-status=session-started] .ar-ipucu{display:block;position:absolute;left:20px;right:20px;bottom:calc(32px + env(safe-area-inset-bottom));padding:14px 18px;border-radius:16px;background:#161615;color:#fff;font-size:16px;text-align:center}
-
-.bilgi{display:grid;gap:32px;padding:48px var(--bosluk)}
-.bilgi>p{font-size:22px;line-height:1.35;max-width:32ch}
-dl div{display:flex;justify-content:space-between;gap:24px;padding:12px 0;border-top:1px solid #16161533}
-dd{font-weight:600;text-align:right}
+@media(orientation:landscape) and (max-height:560px){
+ .urun main{grid-template:auto 1fr/minmax(0,1fr) minmax(220px,34vw);gap:0 20px}
+ model-viewer{grid-row:1/3;grid-column:1;width:100%;margin:0}
+ .urun h1{grid-column:2;grid-row:1;align-self:end;padding-bottom:20px}.eylem{grid-column:2;grid-row:2;align-content:start}
+}
 
 nav{padding:0 var(--bosluk) 48px}
 h2{font-weight:560;font-size:28px;letter-spacing:-.02em;margin-bottom:18px}
@@ -38,7 +35,5 @@ li strong{font-weight:600}li small{font-size:15px}
 
 @media(min-width:900px){
  :root{--bosluk:5vw}
- .bilgi{grid-template-columns:1.2fr 1fr}.bilgi>p{font-size:28px}
  ul{grid-template-columns:repeat(3,minmax(0,1fr))}
- .sahne h1{max-width:46vw}
 }
