@@ -1,7 +1,7 @@
 .dergi{background:#dcd8d1;overflow:hidden;overscroll-behavior:none;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #sahne{display:grid;place-items:center;padding:20px;container-type:size;overflow:hidden}
 .kitap{--w:min(100cqw,100cqh*594/210);width:var(--w);aspect-ratio:594/210;position:relative;perspective:calc(var(--w)*1.8);transition:translate .75s cubic-bezier(.45,.05,.25,1)}
-.kitap.kapakta{translate:-25% 0}
+.kitap.kapakta{translate:-25% 0}.kitap.arkada{translate:25% 0}
 .kitap img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .yaprak{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background:#dcd8d1}
 .sol{left:0}.sag{left:50%}
