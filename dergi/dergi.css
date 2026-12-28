@@ -1,0 +1,40 @@
+.dergi{background:#dcd8d1;overflow:hidden;overscroll-behavior:none;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#sahne{display:grid;place-items:center;padding:20px;container-type:size;overflow:hidden}
+.kitap{--w:min(100cqw,100cqh*594/210);width:var(--w);aspect-ratio:594/210;position:relative;perspective:calc(var(--w)*1.8);transition:translate .75s cubic-bezier(.45,.05,.25,1)}
+.kitap.kapakta{translate:-25% 0}
+.kitap img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.yaprak{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background:#dcd8d1}
+.sol{left:0}.sag{left:50%}
+.yaprak::after,.yuz::after{content:"";position:absolute;inset:0;pointer-events:none}
+.sol::after,.arka::after{background:linear-gradient(to left,#0003,#0000 5%)}
+.sag::after,.on::after{background:linear-gradient(to right,#0003,#0000 5%)}
+.bos{visibility:hidden}
+.kitap{filter:drop-shadow(0 12px 26px #0004)}
+.donen{position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d;z-index:3}
+.donen.ileri{left:50%;transform-origin:left}.donen.geri{left:0;transform-origin:right}
+.yuz{position:absolute;inset:0;backface-visibility:hidden}
+.ters{transform:rotateY(180deg)}
+.bolge{position:absolute;z-index:2;top:0;height:100%}
+.vurgu{position:absolute;z-index:2;border:0;padding:0;background:none;cursor:pointer}
+.vurgu:hover{box-shadow:inset 0 0 0 3px #fffc}
+.hap{position:absolute;z-index:4;right:18px;bottom:18px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#fff;color:var(--murekkep);font:600 16px/1 Hanken,system-ui,sans-serif;cursor:pointer}
+.hap.ar{right:auto;left:32%;bottom:8.5%;display:grid;align-content:center;text-decoration:none;white-space:nowrap}
+.hap:active{transform:scale(.97)}
+.bolge model-viewer,.blok model-viewer{position:absolute;inset:0;width:100%;height:100%;margin:0;background:var(--duvar);--progress-bar-color:#fff;--poster-color:transparent}
+.ipucu{position:absolute;z-index:4;left:20px;bottom:30px;color:#fff;font-size:15px;pointer-events:none}
+.gezin{display:flex;align-items:center;justify-content:center;gap:18px;padding:0 20px calc(14px + env(safe-area-inset-bottom));font-size:16px;font-variant-numeric:tabular-nums}
+.gezin p{min-width:11ch;text-align:center}
+.gezin button{width:52px;height:52px;border:0;border-radius:50%;background:var(--murekkep);cursor:pointer}
+.gezin button:disabled{opacity:.25;cursor:default}
+.gezin svg{width:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+
+/* Dik telefon: yayılma, fotoğraf üstte bilgi paneli altta olacak biçimde açılır */
+.dik{touch-action:pan-y;width:100cqw;max-height:100cqh;overflow-y:auto;display:flex;flex-direction:column;height:100cqh}
+.dik::before,.dik::after{content:"";margin:auto}
+.dergi:has(.dik) #sahne{padding:0}
+.blok{position:relative;flex:none;isolation:isolate;overflow:hidden;width:100%}
+.blok img{position:absolute;top:0;height:100%;max-width:none;user-select:none}
+.blok.uc{aspect-ratio:1/1!important}
+.gir{animation:gir .35s ease-out}
+@keyframes gir{from{opacity:0;translate:var(--yon,30px) 0}}
+@media(prefers-reduced-motion:reduce){.gir{animation:none}.kitap{transition:none}}
