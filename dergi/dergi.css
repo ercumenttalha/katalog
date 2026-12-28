@@ -18,9 +18,8 @@
 .vurgu{position:absolute;z-index:2;border:0;padding:0;background:none;cursor:pointer}
 .vurgu:hover{box-shadow:inset 0 0 0 3px #fffc}
 .hap{position:absolute;z-index:4;right:18px;bottom:18px;min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#fff;color:var(--murekkep);font:600 16px/1 Hanken,system-ui,sans-serif;cursor:pointer}
-.hap.ar{right:auto;left:32%;bottom:8.5%;display:grid;align-content:center;text-decoration:none;white-space:nowrap}
 .hap:active{transform:scale(.97)}
-.bolge model-viewer,.blok model-viewer{position:absolute;inset:0;width:100%;height:100%;margin:0;background:var(--duvar);--progress-bar-color:#fff;--poster-color:transparent}
+.bolge model-viewer{position:absolute;inset:0;width:100%;height:100%;margin:0;background:var(--duvar);--progress-bar-color:#fff;--poster-color:transparent}
 .ipucu{position:absolute;z-index:4;left:20px;bottom:30px;color:#fff;font-size:15px;pointer-events:none}
 .gezin{display:flex;align-items:center;justify-content:center;gap:18px;padding:0 20px calc(14px + env(safe-area-inset-bottom));font-size:16px;font-variant-numeric:tabular-nums}
 .gezin p{min-width:11ch;text-align:center}
@@ -28,13 +27,25 @@
 .gezin button:disabled{opacity:.25;cursor:default}
 .gezin svg{width:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 
-/* Dik telefon: yayılma, fotoğraf üstte bilgi paneli altta olacak biçimde açılır */
-.dik{touch-action:pan-y;width:100cqw;max-height:100cqh;overflow-y:auto;display:flex;flex-direction:column;height:100cqh}
-.dik::before,.dik::after{content:"";margin:auto}
-.dergi:has(.dik) #sahne{padding:0}
-.blok{position:relative;flex:none;isolation:isolate;overflow:hidden;width:100%}
-.blok img{position:absolute;top:0;height:100%;max-width:none;user-select:none}
-.blok.uc{aspect-ratio:1/1!important}
-.gir{animation:gir .35s ease-out}
-@keyframes gir{from{opacity:0;translate:var(--yon,30px) 0}}
+/* Telefon: hep yatay; dik tutulan telefonda bütün dergi 90 derece çevrilir */
+@media(pointer:coarse){
+ .dergi{position:fixed;inset:0 auto auto 0;width:100dvw;height:100dvh;touch-action:none}
+ .dergi.cevrik{width:100dvh;height:100dvw;transform-origin:0 0;transform:translateX(100dvw) rotate(90deg)}
+}
+@media(pointer:coarse) and (max-width:950px){
+ #sahne{padding:0 8px}
+ .gezin{padding-bottom:4px}.gezin button{width:46px;height:46px}
+ .hap{right:12px;bottom:12px;min-height:44px}
+}
+#tam svg{width:22px}
+.tum{inset:0;width:100%;height:100%}
+.perde{position:absolute;inset:0;z-index:9;background:#161615e6}
+.kaydir{height:100%;overflow-y:auto;touch-action:pan-y}
+.cevrik .kaydir{touch-action:pan-x}
+.kart{position:relative;overflow:hidden;width:min(100%,460px);margin:0 auto}
+.kart img{position:absolute;top:0;height:100%;max-width:none}
+.hap.ar{right:auto;left:32%;bottom:8.5%;display:grid;align-content:center;text-decoration:none;white-space:nowrap}
+.hap.kapat{top:14px;bottom:auto}
+.gir{animation:gir .3s ease-out}
+@keyframes gir{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.gir{animation:none}.kitap{transition:none}}

@@ -1,4 +1,4 @@
-// Dijital dergi: geniş ekranda sayfa çevirme, dik telefonda üst üste düzen; ürün fotoğrafının yerinde dönen 3D model.
+// Dijital dergi: sayfa çevirme ve ürün fotoğrafının yerinde dönen 3D model. Telefonda dergi hep yatay ve tam ekrandır.
 const SAYFA = 9; // yayındaki son sayfa
 const PANEL = 0.2424; // bilgi panelinin yayılma içindeki payı
 const URUNLER = [ // sol: yayılmanın sol sayfası; panel: bilgi paneli hangi yanda
@@ -13,9 +13,33 @@ const YAYILMALAR = [[0, 1]];
 for (let s = 2; s <= SAYFA; s += 2) YAYILMALAR.push([s, s + 1 <= SAYFA ? s + 1 : 0]);
 
 const sahne = document.getElementById('sahne'), geri = document.getElementById('geri'), ileri = document.getElementById('ileri'), yer = document.getElementById('yer');
-const dik = matchMedia('(max-aspect-ratio: 1/1)'), sakin = matchMedia('(prefers-reduced-motion: reduce)');
+const dokunmatik = matchMedia('(pointer: coarse)').matches, dikey = matchMedia('(orientation: portrait)'), sakin = matchMedia('(prefers-reduced-motion: reduce)');
 let simdi = Math.max(0, YAYILMALAR.findIndex(y => y.includes(Number(location.hash.slice(1)) || 1)));
 let donuyor = false;
+
+// --- Yatay tam ekran ---
+// Tarayıcı tam ekranı ve yön kilidini ancak dokunuşla verir; verilene kadar (iPhone'da her zaman) telefon dikse dergi 90 derece çevrilir.
+const tamDugme = document.getElementById('tam');
+const cevrik = () => document.body.classList.contains('cevrik');
+const yonAyarla = () => document.body.classList.toggle('cevrik', dokunmatik && dikey.matches);
+dikey.addEventListener('change', yonAyarla);
+yonAyarla();
+const tamDestek = !!document.documentElement.requestFullscreen && document.fullscreenEnabled;
+async function tamEkran() {
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    await screen.orientation.lock('landscape');
+  } catch { /* kilit yoksa çevrik görünüm sürer */ }
+}
+if (tamDestek) {
+  tamDugme.hidden = false;
+  tamDugme.onclick = o => { o.stopPropagation(); ilkDokunus = false; document.fullscreenElement ? document.exitFullscreen() : tamEkran(); };
+  document.addEventListener('fullscreenchange', () => { tamDugme.ariaLabel = document.fullscreenElement ? 'Tam ekrandan çık' : 'Tam ekran'; });
+}
+let ilkDokunus = dokunmatik && tamDestek; // ilk dokunuş dergiyi tam ekran açar; çıkılırsa yeniden zorlanmaz
+addEventListener('click', o => { if (!ilkDokunus || o.target.closest('#tam, a')) return; ilkDokunus = false; tamEkran(); }, true);
+// Ekrandaki hareketi derginin kendi yatay/dikey eksenine çevirir
+const eksen = (dx, dy) => cevrik() ? [dy, -dx] : [dx, dy];
 
 const el = (ad, ozellik = {}, ...cocuk) => { const e = Object.assign(document.createElement(ad), ozellik); e.append(...cocuk); return e; };
 const yol = s => `sayfa/${String(s).padStart(2, '0')}.webp`;
@@ -40,6 +64,29 @@ function kadrajla(mv, [g, y, e]) { // ürün kutusunun köşelerini sığdıran 
   mv.cameraOrbit = `${theta}rad ${phi}rad ${m.toFixed(3)}m`;
   mv.jumpCameraToGoal();
 }
+// model-viewer sürüklemeyi ekran eksenine göre okur; çevrik görünümde modeli biz döndürürüz
+function cevrikSurukle(mv) {
+  const noktalar = new Map();
+  let ara = 0;
+  const dur = o => { if (cevrik()) { o.stopImmediatePropagation(); o.preventDefault(); return true; } };
+  mv.addEventListener('pointerdown', o => { if (!dur(o)) return; mv.setPointerCapture(o.pointerId); noktalar.set(o.pointerId, [o.clientX, o.clientY]); ara = 0; mv.autoRotate = false; mv.parentElement.querySelector('.ipucu')?.remove(); }, true);
+  mv.addEventListener('pointermove', o => {
+    const once = noktalar.get(o.pointerId);
+    if (!once || !dur(o)) return;
+    noktalar.set(o.pointerId, [o.clientX, o.clientY]);
+    const y = mv.getCameraOrbit();
+    if (noktalar.size === 2) {
+      const [p, q] = [...noktalar.values()], yeni = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (ara) mv.cameraOrbit = `${y.theta}rad ${y.phi}rad ${y.radius * ara / yeni}m`;
+      ara = yeni;
+    } else {
+      const [dx, dy] = eksen(o.clientX - once[0], o.clientY - once[1]), k = 2 * Math.PI / mv.clientHeight * .7;
+      mv.cameraOrbit = `${y.theta - dx * k}rad ${y.phi - dy * k}rad ${y.radius}m`;
+    }
+    mv.jumpCameraToGoal();
+  }, true);
+  for (const ad of ['pointerup', 'pointercancel']) mv.addEventListener(ad, o => { if (noktalar.delete(o.pointerId)) dur(o); ara = 0; }, true);
+}
 function ucBoyut(kutu, u) { // kutu: fotoğrafın durduğu alan
   const dugme = el('button', { className: 'hap', type: 'button', textContent: '3D incele' });
   let mv, ipucu;
@@ -61,6 +108,7 @@ function ucBoyut(kutu, u) { // kutu: fotoğrafın durduğu alan
     mv.addEventListener('error', () => { dugme.disabled = false; dugme.textContent = 'Fotoğrafa dön'; ipucu.textContent = 'Model yüklenemedi.'; }, { once: true });
     mv.addEventListener('camera-change', o => { if (o.detail.source === 'user-interaction') ipucu.remove(); });
     kutu.append(mv, ipucu);
+    if (dokunmatik) cevrikSurukle(mv);
   };
   kutu.style.setProperty('--duvar', u.duvar);
   kutu.append(dugme);
@@ -83,7 +131,7 @@ function genisCiz() {
     Object.assign(foto.style, { left: solda ? `${PANEL * 100}%` : 0, width: `${(1 - PANEL) * 100}%` });
     Object.assign(panel.style, { left: solda ? 0 : `${(1 - PANEL) * 100}%`, width: `${PANEL * 100}%` });
     ucBoyut(foto, u);
-    panel.append(arBaglantisi(u));
+    panel.append(dokunmatik ? el('button', { className: 'vurgu tum', type: 'button', ariaLabel: `${u.ad} bilgilerini büyüt`, onclick: () => buyut(u) }) : arBaglantisi(u));
     kitap.append(foto, panel);
   }
   sahne.replaceChildren(kitap);
@@ -99,23 +147,15 @@ async function cevir(hedef) {
   await donen.animate([{ transform: 'rotateY(0)' }, { transform: `rotateY(${-180 * yon}deg)` }], { duration: 750, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' }).finished;
 }
 
-// --- Dik telefon ---
-function dikCiz(yon = 1) {
-  const [a, b] = YAYILMALAR[simdi], u = urun(simdi), kap = el('div', { className: 'dik gir' });
-  kap.style.setProperty('--yon', `${30 * yon}px`);
-  const blok = (bas, son) => { // yayılmanın [bas, son] aralığını (0-1) gösterir
-    const k = el('div', { className: 'blok' }), w = son - bas;
-    k.style.aspectRatio = `${594 * w}/210`;
-    [a, b].forEach((s, i) => { if (!s || (i + 1) / 2 <= bas || i / 2 >= son) return; const r = resim(s); Object.assign(r.style, { left: `${(i / 2 - bas) / w * 100}%`, width: `${50 / w + .1}%` }); k.append(r); });
-    return k;
-  };
-  if (u) {
-    const solda = u.panel === 'sol', foto = solda ? blok(PANEL, 1) : blok(0, 1 - PANEL), panel = solda ? blok(0, PANEL) : blok(1 - PANEL, 1);
-    ucBoyut(foto, u);
-    panel.append(el('a', { className: 'hap ar', href: `../${u.kod}/`, textContent: 'Kendi odanda gör' }));
-    kap.append(foto, panel);
-  } else [a, b].forEach((s, i) => { if (!s) return; const k = blok(i / 2, (i + 1) / 2); icindekiler(k, s); kap.append(k); });
-  sahne.replaceChildren(kap);
+// --- Telefonda bilgi panelini büyütme ---
+function buyut(u) {
+  const bas = u.panel === 'sol' ? 0 : 1 - PANEL, sayfa = u.sol + (u.panel === 'sol' ? 0 : 1), r = resim(sayfa);
+  Object.assign(r.style, { left: `${((u.panel === 'sol' ? 0 : .5) - bas) / PANEL * 100}%`, width: `${50 / PANEL}%` });
+  const kart = el('div', { className: 'kart' }, r, el('a', { className: 'hap ar', href: `../${u.kod}/`, textContent: 'Kendi odanda gör' }));
+  kart.style.aspectRatio = `${594 * PANEL}/210`;
+  const kapat = el('button', { className: 'hap kapat', type: 'button', textContent: 'Kapat' }), perde = el('div', { className: 'perde gir' }, el('div', { className: 'kaydir' }, kart), kapat);
+  kapat.onclick = () => perde.remove();
+  document.body.append(perde);
 }
 
 function bilgi() {
@@ -126,14 +166,13 @@ function bilgi() {
   history.replaceState(null, '', a ? `#${a}` : location.pathname);
   for (const s of YAYILMALAR[simdi + 1] ?? []) if (s) new Image().src = yol(s);
 }
-const ciz = yon => { dik.matches ? dikCiz(yon) : genisCiz(); bilgi(); };
+const ciz = () => { genisCiz(); bilgi(); };
 async function git(hedef) {
   if (donuyor || hedef === simdi || !YAYILMALAR[hedef]) return;
   donuyor = true;
-  const yon = hedef > simdi ? 1 : -1;
-  if (!dik.matches && !sakin.matches) await cevir(hedef);
+  if (!sakin.matches) await cevir(hedef);
   simdi = hedef;
-  ciz(yon);
+  ciz();
   donuyor = false;
 }
 geri.onclick = () => git(simdi - 1);
@@ -141,6 +180,5 @@ ileri.onclick = () => git(simdi + 1);
 addEventListener('keydown', o => { if (o.target.localName === 'model-viewer') return; if (o.key === 'ArrowRight') git(simdi + 1); if (o.key === 'ArrowLeft') git(simdi - 1); });
 let bas = null;
 sahne.addEventListener('pointerdown', o => { bas = o.target.closest('model-viewer') ? null : [o.clientX, o.clientY]; });
-sahne.addEventListener('pointerup', o => { if (!bas) return; const dx = o.clientX - bas[0], dy = o.clientY - bas[1]; bas = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) git(simdi + (dx < 0 ? 1 : -1)); });
-dik.addEventListener('change', () => ciz(1));
-ciz(1);
+sahne.addEventListener('pointerup', o => { if (!bas) return; const [dx, dy] = eksen(o.clientX - bas[0], o.clientY - bas[1]); bas = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) git(simdi + (dx < 0 ? 1 : -1)); });
+ciz();
