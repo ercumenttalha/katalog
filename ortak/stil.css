@@ -37,3 +37,5 @@ li strong{font-weight:600}li small{font-size:15px}
  :root{--bosluk:5vw}
  ul{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.eylem button.baska{min-height:44px;background:none;color:var(--murekkep);font-weight:500;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.eylem .baska[hidden]{display:none}

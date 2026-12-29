@@ -1,3 +1,4 @@
+import { zemineSabitle } from './ar-sabitle.js?v=7';
 const mv = document.getElementById('model');
 const dugme = document.getElementById('ar');
 const durum = document.getElementById('durum');
@@ -5,7 +6,6 @@ const ilkMetin = durum.textContent;
 const android = /Android/i.test(navigator.userAgent);
 const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const SV_YOK = '#ar-acilamadi';
-let sahneGoruntuleyici = android && !/firefox/i.test(navigator.userAgent); // Google Scene Viewer
 
 const yardim = () => {
   if (android) return 'Bu tarayıcı AR açamıyor. Sayfayı Chrome ile aç; yine olmazsa telefonunda Google Play Hizmetleri (AR) kurulu olmayabilir.';
@@ -15,6 +15,11 @@ const yardim = () => {
 const goster = metin => { durum.textContent = metin; };
 
 await customElements.whenDefined('model-viewer');
+// Düğme etkinleşmeden önce sorulur; yanıt gelmezse 1,5 sn sonra diğer yollarla sürer.
+const webxr = android && navigator.xr ? await Promise.race([
+  navigator.xr.isSessionSupported('immersive-ar').catch(() => false),
+  new Promise(bitti => setTimeout(bitti, 1500, false))
+]) : false;
 
 // --- Kadraj: ürün kutusunun sekiz köşesini de ekrana sığdıran en yakın uzaklık ---
 const [g, y, e] = mv.dataset.olcu.split(' ').map(Number);
@@ -62,8 +67,13 @@ mv.addEventListener('error', olay => {
 });
 
 // --- AR ---
-// Android'de Google Scene Viewer kullanılır: ürünü gerçek zemine sabitler, telefonla yaklaşınca ürün de yaklaşır.
-// Açılamazsa sayfa SV_YOK adresine döner; sonraki dokunuşta tarayıcının kendi AR'ı (WebXR) denenir.
+// Android: 1) tarayıcının kendi AR'ı (WebXR, kamera ilk dokunuşta açılır), 2) Google Scene Viewer, 3) sayfayı Chrome'da açma.
+// QR okuyucuların içindeki tarayıcılar 1 ve 2'yi desteklemeyebilir; bu yüzden düğmenin altında her zaman başka bir yol durur.
+zemineSabitle(mv);
+const YOLLAR = [webxr && 'webxr', !/firefox/i.test(navigator.userAgent) && 'gosterici', 'chrome'].filter(Boolean);
+let yol = 0;
+
+const niyet = (adres, paket) => { const a = document.createElement('a'); a.href = `intent://${adres}#Intent;scheme=https;package=${paket};action=android.intent.action.VIEW;`; return a; };
 const sahneGoruntuleyiciAc = () => {
   const geriDonus = new URL(location.href);
   geriDonus.hash = SV_YOK;
@@ -72,41 +82,60 @@ const sahneGoruntuleyiciAc = () => {
     title: document.querySelector('h1').textContent
   });
   if (mv.arPlacement === 'wall') p.set('enable_vertical_placement', 'true');
-  const a = document.createElement('a');
-  a.href = `intent://arvr.google.com/scene-viewer/1.2?${p}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(geriDonus.href)};end;`;
+  const a = niyet(`arvr.google.com/scene-viewer/1.2?${p}`, 'com.google.android.googlequicksearchbox');
+  a.href += `S.browser_fallback_url=${encodeURIComponent(geriDonus.href)};end;`;
   a.click();
-  // Bazı tarayıcılar (uygulama içi pencereler, QR okuyucular) bağlantıyı sessizce yok sayar: sayfa hâlâ öndeyse yedeğe geç.
-  let ayrildi = false;
-  const ayril = () => { ayrildi = true; };
-  document.addEventListener('visibilitychange', ayril, { once: true });
-  addEventListener('blur', ayril, { once: true });
-  setTimeout(() => {
-    document.removeEventListener('visibilitychange', ayril);
-    removeEventListener('blur', ayril);
-    if (!ayrildi && document.visibilityState === 'visible') yedegeGec();
-  }, 2500);
 };
-const yedegeGec = () => {
-  sahneGoruntuleyici = false;
-  dugme.textContent = mv.canActivateAR ? 'Diğer yolla aç' : 'Kendi odanda gör';
-  goster(mv.canActivateAR ? 'AR açılmadıysa düğmeye bir kez daha bas.' : yardim());
+const chromeAc = () => {
+  const a = niyet(location.host + location.pathname, 'com.android.chrome');
+  a.href += 'end;';
+  a.click();
+  goster('Chrome açılmadıysa bağlantıyı kopyalayıp Chrome\'a yapıştır.');
+  navigator.clipboard?.writeText(location.origin + location.pathname).then(() => goster('Chrome açılmadıysa: bağlantı kopyalandı, Chrome\'a yapıştır.'), () => {});
 };
-const acilamadi = () => {
+const arAc = () => {
+  goster(ilkMetin);
+  if (YOLLAR[yol] === 'webxr') mv.activateAR();
+  else if (YOLLAR[yol] === 'gosterici') sahneGoruntuleyiciAc();
+  else chromeAc();
+};
+
+const baska = document.createElement('button');
+baska.type = 'button';
+baska.className = 'baska';
+const etiketle = () => {
+  dugme.textContent = YOLLAR[yol] === 'chrome' ? 'Chrome\'da aç' : 'Kendi odanda gör';
+  baska.hidden = yol >= YOLLAR.length - 1;
+  baska.textContent = 'Kamera açılmadı mı? Diğer yolu dene';
+};
+const sonrakiYol = () => { yol = Math.min(yol + 1, YOLLAR.length - 1); etiketle(); };
+if (android) {
+  baska.addEventListener('click', () => { sonrakiYol(); arAc(); });
+  dugme.after(baska);
+  const kur = () => {
+    etiketle();
+    if (location.hash === SV_YOK) acilamadi();
+  };
+  if (mv.loaded) kur(); else mv.addEventListener('load', kur, { once: true });
+}
+function acilamadi() { // Scene Viewer yoksa sayfa SV_YOK adresine döner
   if (location.hash !== SV_YOK) return;
   history.replaceState(null, '', location.pathname);
-  yedegeGec();
-};
+  yol = Math.max(0, YOLLAR.indexOf('chrome'));
+  etiketle();
+  goster('Bu telefonda AR görüntüleyici açılamadı.');
+}
 addEventListener('hashchange', acilamadi);
-if (mv.loaded) acilamadi(); else mv.addEventListener('load', acilamadi, { once: true });
 
 // Tarayıcılar kamerayı yalnızca kullanıcının dokunuşuyla açar; bu yüzden düğme gerekli.
 dugme.addEventListener('click', () => {
-  if (sahneGoruntuleyici) { goster(ilkMetin); return sahneGoruntuleyiciAc(); }
+  if (android) return arAc();
   if (!mv.canActivateAR) return goster(yardim());
   goster(ilkMetin);
   mv.activateAR();
 });
 
 mv.addEventListener('ar-status', olay => {
-  if (olay.detail.status === 'failed') goster(yardim());
+  if (olay.detail.status !== 'failed') return;
+  if (android && YOLLAR[yol] === 'webxr') goster('Kamera açılamadı. Yeniden dokunup kamera iznine "İzin ver" de; olmazsa alttaki düğmeyi dene.'); else goster(yardim());
 });
